@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biodata Diri - Profil & CV Modern</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .is-editing [data-editable="true"] {
+            background-color: #f8fafc;
+            border: 1.5px dashed #0d9488;
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.5rem;
+            outline: none;
+            transition: all 0.2s ease;
+            min-height: 1.75rem;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .is-editing [data-editable="true"]:focus {
+            background-color: #ffffff;
+            border-style: solid;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .print-header {
+                border-radius: 0.75rem !important;
+            }
+            [data-editable="true"] {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900 pb-16">
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 border border-slate-700">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-teal-400"></i>
+            <span id="toast-message" class="text-sm font-medium">Perubahan berhasil disimpan!</span>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Reset -->
+    <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="p-2 bg-amber-50 rounded-lg">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-heading font-bold text-lg text-slate-900">Atur Ulang Biodata?</h3>
+            </div>
+            <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                Semua data yang telah Anda isi dan foto yang diunggah akan dikembalikan ke format awal.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button onclick="confirmResetData()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Atur Ulang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navigasi -->
+    <header class="no-print sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-slate-900 text-teal-400 flex items-center justify-center shadow-sm">
+                    <i data-lucide="user-square-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-heading font-bold text-slate-900 text-sm sm:text-base block leading-tight">Generator Biodata</span>
+                    <span class="text-xs text-slate-500 hidden sm:inline">Sistem Profil & CV Web</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button onclick="openResetModal()" title="Reset Data" class="p-2.5 sm:px-3 sm:py-2 rounded-xl text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition text-sm font-medium flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Reset</span>
+                </button>
+                <button id="btn-edit-toggle" onclick="toggleEditMode()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                    <i id="icon-edit" data-lucide="edit-3" class="w-4 h-4"></i>
+                    <span id="text-edit">Edit Biodata</span>
+                </button>
+                <button onclick="printBiodata()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                    <i data-lucide="printer" class="w-4 h-4 text-teal-400"></i>
+                    <span>Cetak / PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Mode Edit -->
+    <div id="edit-banner" class="no-print hidden max-w-4xl mx-auto px-4 sm:px-6 mt-4">
+        <div class="bg-teal-50 border border-teal-200 text-teal-900 px-4 py-3 rounded-xl flex items-center gap-3 text-sm">
+            <i data-lucide="info" class="w-5 h-5 text-teal-600 shrink-0"></i>
+            <span><strong>Mode Edit Aktif:</strong> Klik teks di dalam kotak putus-putus untuk mengubah data, lalu klik <strong>Simpan Biodata</strong>.</span>
+        </div>
+    </div>
+
+    <!-- Kontainer Biodata -->
+    <main id="biodata-card" class="print-container max-w-4xl mx-auto mt-6 sm:mt-8 px-4 sm:px-6">
+        <div class="bg-white rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden">
+            
+            <!-- Header Kartu -->
+            <div class="print-header bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-6 sm:p-10 relative overflow-hidden">
+                <div class="relative flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
+                    <div class="relative group shrink-0">
+                        <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border-4 border-white/15 bg-slate-800 shadow-lg relative">
+                            <img id="profile-image" 
+                                 src="https://placehold.co/300x300/1e293b/5eead4?text=Foto+Profil" 
+                                 alt="Foto Profil" 
+                                 onerror="this.src='https://placehold.co/300x300/1e293b/5eead4?text=Foto+Profil'"
+                                 class="w-full h-full object-cover">
+                            
+                            <label for="photo-upload" class="no-print absolute inset-0 bg-slate-900/70 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center cursor-pointer text-white p-2 text-center">
+                                <i data-lucide="camera" class="w-6 h-6 text-teal-400 mb-1"></i>
+                                <span class="text-xs font-medium">Ganti Foto</span>
+                            </label>
+                        </div>
+                        <label for="photo-upload" class="no-print sm:hidden absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-md cursor-pointer border-2 border-slate-900">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                        </label>
+                        <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                    </div>
+
+                    <div class="text-center sm:text-left flex-1">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-300 text-xs font-semibold tracking-wider uppercase mb-3">
+                            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                            Curriculum Vitae / Profil
+                        </div>
+                        <h1 class="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+                            BIODATA DIRI
+                        </h1>
+                        <p class="text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
+                            Dokumen informasi identitas pribadi, riwayat pendidikan, serta pengalaman & keahlian.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Konten -->
+            <div class="p-6 sm:p-10 space-y-10">
+
+                <!-- Data Pribadi -->
+                <section>
+                    <div class="flex items-center gap-3 pb-3 mb-5 border-b-2 border-slate-100">
+                        <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                        <h2 class="font-heading text-xl font-bold text-slate-900">Data Pribadi</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-y-3.5 text-sm sm:text-base">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Nama Lengkap</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-nama-lengkap" data-editable="true" data-storage="namaLengkap">[Isi nama lengkap]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Nama Panggilan</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-nama-panggilan" data-editable="true" data-storage="namaPanggilan">[Isi nama panggilan]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Tempat, Tanggal Lahir</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-ttl" data-editable="true" data-storage="ttl">[Kota, Tanggal Bulan Tahun]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Jenis Kelamin</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-jk" data-editable="true" data-storage="jenisKelamin">[Laki-laki / Perempuan]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Agama</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-agama" data-editable="true" data-storage="agama">[Isi agama]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Kewarganegaraan</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-kewarganegaraan" data-editable="true" data-storage="kewarganegaraan">[Indonesia / Lainnya]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Status Pernikahan</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-status" data-editable="true" data-storage="statusPernikahan">[Belum Menikah / Menikah / Lainnya]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Alamat Lengkap</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-alamat" data-editable="true" data-storage="alamatLengkap">[Jalan, No., RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten, Kode Pos]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 border-b border-slate-50 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Nomor Telepon / WA</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-telepon" data-editable="true" data-storage="nomorTelepon">[Isi nomor aktif]</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 sm:gap-4 py-1.5 items-baseline">
+                            <div class="sm:col-span-4 font-semibold text-slate-600">Email</div>
+                            <div class="sm:col-span-8 font-medium text-slate-900"><span id="field-email" data-editable="true" data-storage="email">[Isi alamat email aktif]</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Riwayat Pendidikan -->
+                <section>
+                    <div class="flex items-center justify-between gap-3 pb-3 mb-5 border-b-2 border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                            </div>
+                            <h2 class="font-heading text-xl font-bold text-slate-900">Riwayat Pendidikan</h2>
+                        </div>
+                        <button onclick="addEducationRow()" class="edit-only-control hidden no-print px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold border border-teal-200 transition flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Pendidikan
+                        </button>
+                    </div>
+                    <div id="education-list" class="space-y-4"></div>
+                </section>
+
+                <!-- Pengalaman & Keahlian -->
+                <section>
+                    <div class="flex items-center justify-between gap-3 pb-3 mb-5 border-b-2 border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="briefcase" class="w-5 h-5"></i>
+                            </div>
+                            <h2 class="font-heading text-xl font-bold text-slate-900">Pengalaman & Keahlian <span class="text-sm font-normal text-slate-400">(Opsional)</span></h2>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6 text-sm sm:text-base">
+                        <div class="bg-slate-50/70 rounded-xl p-4 sm:p-5 border border-slate-100">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-semibold text-slate-800">Pengalaman Kerja / Organisasi</h3>
+                                <button onclick="addExperienceRow()" class="edit-only-control hidden no-print px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-teal-700 text-xs font-semibold border border-slate-200 transition flex items-center gap-1">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Baris
+                                </button>
+                            </div>
+                            <div id="experience-list" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-50/70 rounded-xl p-4 sm:p-5 border border-slate-100">
+                                <h3 class="font-semibold text-slate-800 mb-2.5 flex items-center gap-2">
+                                    <i data-lucide="award" class="w-4 h-4 text-teal-600"></i> Keahlian / Kemampuan
+                                </h3>
+                                <div id="field-keahlian" data-editable="true" data-storage="keahlian" class="text-slate-700">[Isi keahlian utama]</div>
+                            </div>
+                            <div class="bg-slate-50/70 rounded-xl p-4 sm:p-5 border border-slate-100">
+                                <h3 class="font-semibold text-slate-800 mb-2.5 flex items-center gap-2">
+                                    <i data-lucide="heart" class="w-4 h-4 text-teal-600"></i> Hobi
+                                </h3>
+                                <div id="field-hobi" data-editable="true" data-storage="hobi" class="text-slate-700">[Isi hobi]</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="bg-slate-50 px-6 sm:px-10 py-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Demikian biodata ini saya buat dengan sebenar-benarnya.</span>
+                <span id="last-updated" class="no-print">Siap dicetak</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'biodata_diri_data_v1';
+        const DEFAULT_DATA = {
+            photo: 'https://placehold.co/300x300/1e293b/5eead4?text=Foto+Profil',
+            fields: {
+                namaLengkap: '[Isi nama lengkap]',
+                namaPanggilan: '[Isi nama panggilan]',
+                ttl: '[Kota, Tanggal Bulan Tahun]',
+                jenisKelamin: '[Laki-laki / Perempuan]',
+                agama: '[Isi agama]',
+                kewarganegaraan: '[Indonesia / Lainnya]',
+                statusPernikahan: '[Belum Menikah / Menikah / Lainnya]',
+                alamatLengkap: '[Jalan, No., RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten, Kode Pos]',
+                nomorTelepon: '[Isi nomor aktif]',
+                email: '[Isi alamat email aktif]',
+                keahlian: '[Isi keahlian utama]',
+                hobi: '[Isi hobi]'
+            },
+            education: [{ period: '[Tahun Masuk – Tahun Lulus]', institution: '[Nama Sekolah/Perguruan Tinggi, Jurusan/Program Studi]' }],
+            experience: ['[Isi posisi, nama instansi/organisasi, dan periode]']
+        };
+
+        let isEditMode = false;
+        let currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderAll();
+            lucide.createIcons();
+        });
+
+        function loadFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    currentData = { ...DEFAULT_DATA, ...parsed, fields: { ...DEFAULT_DATA.fields, ...(parsed.fields || {}) } };
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function saveToStorage() {
+            try {
+                document.querySelectorAll('[data-storage]').forEach(el => {
+                    const key = el.getAttribute('data-storage');
+                    currentData.fields[key] = el.innerText.trim() || DEFAULT_DATA.fields[key];
+                });
+
+                const eduItems = [];
+                document.querySelectorAll('.edu-row').forEach(row => {
+                    const period = row.querySelector('.edu-period').innerText.trim();
+                    const institution = row.querySelector('.edu-institution').innerText.trim();
+                    if (period || institution) eduItems.push({ period, institution });
+                });
+                if (eduItems.length) currentData.education = eduItems;
+
+                const expItems = [];
+                document.querySelectorAll('.exp-row').forEach(row => {
+                    const text = row.querySelector('.exp-text').innerText.trim();
+                    if (text) expItems.push(text);
+                });
+                if (expItems.length) currentData.experience = expItems;
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
+                document.getElementById('last-updated').innerText = 'Tersimpan otomatis';
+            } catch (e) { console.error(e); }
+        }
+
+        function renderAll() {
+            document.getElementById('profile-image').src = currentData.photo || DEFAULT_DATA.photo;
+            document.querySelectorAll('[data-storage]').forEach(el => {
+                const key = el.getAttribute('data-storage');
+                el.innerText = currentData.fields[key] || DEFAULT_DATA.fields[key];
+                el.setAttribute('contenteditable', isEditMode ? 'true' : 'false');
+            });
+
+            const eduContainer = document.getElementById('education-list');
+            eduContainer.innerHTML = '';
+            currentData.education.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'edu-row flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 p-3.5 rounded-xl bg-slate-50/80 border border-slate-100';
+                row.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 flex-1 text-sm sm:text-base">
+                        <span class="edu-period font-semibold text-teal-700 shrink-0 sm:min-w-[200px]" data-editable="true" contenteditable="${isEditMode}">${escapeHtml(item.period)}</span>
+                        <span class="edu-institution font-medium text-slate-800 flex-1" data-editable="true" contenteditable="${isEditMode}">${escapeHtml(item.institution)}</span>
+                    </div>
+                    ${currentData.education.length > 1 ? `<button onclick="removeEducationRow(${index})" class="edit-only-control ${isEditMode ? '' : 'hidden'} no-print p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                `;
+                eduContainer.appendChild(row);
+            });
+
+            const expContainer = document.getElementById('experience-list');
+            expContainer.innerHTML = '';
+            currentData.experience.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'exp-row flex items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div class="flex items-baseline gap-2.5 flex-1 text-slate-700">
+                        <span class="text-teal-600 font-bold">–</span>
+                        <span class="exp-text flex-1" data-editable="true" contenteditable="${isEditMode}">${escapeHtml(item)}</span>
+                    </div>
+                    ${currentData.experience.length > 1 ? `<button onclick="removeExperienceRow(${index})" class="edit-only-control ${isEditMode ? '' : 'hidden'} no-print p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                `;
+                expContainer.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleEditMode() {
+            const card = document.getElementById('biodata-card');
+            const btnToggle = document.getElementById('btn-edit-toggle');
+            const textEdit = document.getElementById('text-edit');
+            const banner = document.getElementById('edit-banner');
+
+            if (!isEditMode) {
+                isEditMode = true;
+                card.classList.add('is-editing');
+                banner.classList.remove('hidden');
+                btnToggle.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2';
+                textEdit.innerText = 'Simpan Biodata';
+                document.querySelectorAll('.edit-only-control').forEach(el => el.classList.remove('hidden'));
+                renderAll();
+            } else {
+                saveToStorage();
+                isEditMode = false;
+                card.classList.remove('is-editing');
+                banner.classList.add('hidden');
+                btnToggle.className = 'px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2';
+                textEdit.innerText = 'Edit Biodata';
+                document.querySelectorAll('.edit-only-control').forEach(el => el.classList.add('hidden'));
+                renderAll();
+            }
+            lucide.createIcons();
+        }
+
+        function addEducationRow() {
+            saveToStorage();
+            currentData.education.push({ period: '[Tahun]', institution: '[Nama Sekolah/Kampus]' });
+            renderAll();
+        }
+
+        function removeEducationRow(i) {
+            saveToStorage();
+            currentData.education.splice(i, 1);
+            renderAll();
+        }
+
+        function addExperienceRow() {
+            saveToStorage();
+            currentData.experience.push('[Posisi, Instansi, Periode]');
+            renderAll();
+        }
+
+        function removeExperienceRow(i) {
+            saveToStorage();
+            currentData.experience.splice(i, 1);
+            renderAll();
+        }
+
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const max = 400;
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > max) { h *= max/w; w = max; } }
+                    else { if (h > max) { w *= max/h; h = max; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    currentData.photo = canvas.toDataURL('image/jpeg', 0.85);
+                    document.getElementById('profile-image').src = currentData.photo;
+                    saveToStorage();
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function printBiodata() {
+            if (isEditMode) toggleEditMode();
+            setTimeout(() => window.print(), 150);
+        }
+
+        function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+        function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+        function confirmResetData() {
+            localStorage.removeItem(STORAGE_KEY);
+            currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            if (isEditMode) toggleEditMode();
+            else renderAll();
+            closeResetModal();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
